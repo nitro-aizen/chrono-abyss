@@ -1,0 +1,12 @@
+export const LORE = [
+  { id: 'lore_verdant', location: 'verdant', title: 'Maya Chen — Field Journal', kind: 'Document', text: 'Day 19. The temple is older than the city-states we came to find. The vines grow toward it — every tendril, as if the stone were warm. Ilyan says the carvings show two worlds joined by a ring. We laughed. We should not have laughed.' },
+  { id: 'lore_city', location: 'city', title: 'Ledger of the Last Merchant', kind: 'Document', text: 'The sentinels do not tire, and they do not let us leave after dusk. We built them to keep the clocks wound. Now they keep us.' },
+  { id: 'lore_desert', location: 'desert', title: 'Caravan Log — Final Entry', kind: 'Document', text: 'The sand rose like a wall at noon and did not fall. We hid in the Sun Temple. The mirrors turned by themselves. Something below is still drinking the light.' },
+  { id: 'lore_hollow', location: 'hollow', title: 'Foreman’s Note', kind: 'Document', text: 'When the crystals face each other, the river speaks. The old engineers called this place a relay. We only wanted ore. Now the light won’t go out.' },
+  { id: 'lore_frost', location: 'frost', title: 'Observatory Logbook', kind: 'Document', text: 'The stars moved backward for nine minutes. After that the cold came from below. We closed the causeway and prayed the ice would keep it shut.' },
+  { id: 'lore_temple', location: 'temple', title: 'The First Astronomer', kind: 'Memory', text: 'We built the Core to remember what the world was like before. But memory became a door, and one day someone opened it from the other side.' },
+  { id: 'lore_coral', location: 'coral', title: 'Song of the Reef', kind: 'Memory', text: 'We were not two peoples. We were one people who learned to live above and below the tide. The network joined our cities. The Core joined our hours.' },
+  { id: 'lore_lab', location: 'lab', title: 'Dr. Voss — Private Recording', kind: 'Recording', text: 'Meridian was never a weapon. We tried to rewind the catastrophe and it followed us forward. Every reversal makes it stronger. If you are hearing this, stop trying to undo the past. Ask what the Core wants to become.' },
+  { id: 'lore_drowned', location: 'drowned', title: 'Record of the Last King', kind: 'Memory', text: 'The sky opened. The sea rose. Our palaces became cages of light. We sealed the Origin Chamber and left the Guardian to ask every traveller one question: would you restore what was, or build what could be?' },
+];
+export const LORE_BY_LOCATION = Object.fromEntries(LORE.map((l) => [l.location, l]));
