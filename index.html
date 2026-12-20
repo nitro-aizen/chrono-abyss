@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07100e" />
+  <title>CHRONO//ABYSS — The Lost Worlds</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2307100e'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' font-family='Georgia' fill='%23d3b372'%3EC%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="CHRONO//ABYSS: THE LOST WORLDS — a cinematic third-person 3D adventure across nine lost worlds." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <canvas id="game-canvas" aria-label="CHRONO ABYSS game view"></canvas>
+  <div id="screen-fx" aria-hidden="true"></div>
+
+  <!-- Boot / loading -->
+  <div id="boot" class="boot">
+    <div class="boot-mark">C<span>//</span>A</div>
+    <div class="boot-title">CHRONO<span>//</span>ABYSS</div>
+    <div class="boot-sub">THE LOST WORLDS</div>
+    <div class="boot-bar"><i id="boot-progress"></i></div>
+    <div id="boot-status" class="boot-status">Waking the archive…</div>
+  </div>
+
+  <!-- Main HUD -->
+  <div id="hud" class="hud hidden" aria-live="off">
+    <div class="hud-top-left">
+      <div id="hud-location-num" class="eyebrow">LOCATION I</div>
+      <div id="hud-location-name" class="hud-location">VERDANT EXPANSE</div>
+      <div id="hud-location-region" class="hud-region">The Forgotten Surface</div>
+    </div>
+
+    <div class="hud-objective glass">
+      <div class="eyebrow gold">CURRENT OBJECTIVE</div>
+      <div id="hud-objective-title" class="objective-title">—</div>
+      <div id="hud-objective-text" class="objective-text">—</div>
+      <div id="hud-objective-progress" class="objective-progress"></div>
+    </div>
+
+    <div class="hud-right">
+      <div class="minimap-wrap glass">
+        <canvas id="minimap" width="180" height="180"></canvas>
+        <div class="minimap-north">N</div>
+      </div>
+      <div class="hud-coords" id="hud-coords">0 · 0</div>
+    </div>
+
+    <div id="awareness" class="awareness hidden">
+      <span class="awareness-eye">◉</span><span id="awareness-text">SEARCHING</span>
+      <div class="awareness-bar"><i id="awareness-fill"></i></div>
+    </div>
+
+    <div class="hud-bottom-left glass">
+      <div class="vital-row">
+        <span class="vital-label">VITALITY</span>
+        <div class="vital-bar"><i id="bar-health" class="fill health"></i></div>
+        <span id="val-health" class="vital-val">100</span>
+      </div>
+      <div class="vital-row">
+        <span class="vital-label">STAMINA</span>
+        <div class="vital-bar"><i id="bar-stamina" class="fill stamina"></i></div>
+        <span id="val-stamina" class="vital-val">100</span>
+      </div>
+      <div class="vital-row">
+        <span class="vital-label">CHRONO</span>
+        <div class="vital-bar"><i id="bar-chrono" class="fill chrono"></i></div>
+        <span id="val-chrono" class="vital-val">100</span>
+      </div>
+      <div class="vital-row" id="row-oxygen">
+        <span class="vital-label">OXYGEN</span>
+        <div class="vital-bar"><i id="bar-oxygen" class="fill oxygen"></i></div>
+        <span id="val-oxygen" class="vital-val">100</span>
+      </div>
+    </div>
+
+    <div class="hud-abilities">
+      <div class="ability" data-ability="pulse"><b>F</b><small>PULSE</small><i></i></div>
+      <div class="ability" data-ability="rewind"><b>R</b><small>REWIND</small><i></i></div>
+      <div class="ability" data-ability="record"><b>T</b><small id="record-label">RECORD</small><i></i></div>
+      <div class="ability" data-ability="phase"><b>Q</b><small>PHASE</small><i></i></div>
+      <div class="ability" data-ability="vision"><b>V</b><small>VISION</small><i></i></div>
+      <div class="ability" data-ability="bridge"><b>B</b><small>BRIDGE</small><i></i></div>
+      <div class="ability" data-ability="trap"><b>G</b><small>TRAP</small><i></i></div>
+      <div class="ability" data-ability="photo"><b>P</b><small>CAMERA</small><i></i></div>
+      <div class="ability ability-wide" data-ability="device"><b>LMB / RMB</b><small>AETHER DEVICE</small><i></i></div>
+    </div>
+
+    <div class="hud-bottom-center">
+      <div id="crosshair" class="crosshair"><i></i><i></i><i></i><i></i></div>
+      <div id="interaction-prompt" class="prompt hidden"><kbd>E</kbd><span id="prompt-text">Interact</span></div>
+      <div id="record-indicator" class="record-indicator hidden"><i></i><span>RECORDING — <b id="record-time">0.0s</b></span></div>
+    </div>
+
+    <div id="status-chips" class="status-chips"></div>
+    <div id="hud-subtitle" class="hud-subtitle"></div>
+  </div>
+
+  <!-- Toast notifications -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <!-- Cinematic overlay -->
+  <div id="cinema" class="cinema hidden">
+    <div class="letterbox top"></div>
+    <div class="letterbox bottom"></div>
+    <div id="cinema-chapter" class="cinema-chapter"></div>
+    <div id="cinema-title" class="cinema-title"></div>
+    <div id="cinema-text" class="cinema-text"></div>
+    <button id="cinema-skip" class="cinema-skip">SKIP ▸</button>
+    <div class="cinema-line"></div>
+  </div>
+
+  <!-- Main menu -->
+  <main id="menu" class="menu screen">
+    <div class="menu-shade"></div>
+    <div class="menu-topline">
+      <span>AETHERIAN ARCHIVE · EXPEDITION 09</span>
+      <span>DESKTOP · WEBGL</span>
+    </div>
+    <div class="menu-grid">
+      <section class="menu-hero">
+        <div class="menu-kicker"><i></i> THE LOST WORLDS <i></i></div>
+        <h1 class="logo">
+          <span class="logo-main">CHRONO</span>
+          <span class="logo-slashes">//</span>
+          <span class="logo-main">ABYSS</span>
+        </h1>
+        <p class="menu-tagline">Two worlds were destroyed by the same moment.<br />One explorer can enter it.</p>
+        <div class="menu-rule"></div>
+        <div id="menu-main-buttons" class="menu-buttons">
+          <button class="menu-btn primary" data-action="new"><span class="btn-index">01</span><span class="btn-label">NEW EXPEDITION</span><span class="btn-arrow">→</span></button>
+          <button class="menu-btn" data-action="continue" id="btn-continue"><span class="btn-index">02</span><span class="btn-label">CONTINUE</span><span class="btn-note" id="continue-note">NO SAVE</span></button>
+          <button class="menu-btn" data-action="load"><span class="btn-index">03</span><span class="btn-label">LOAD ARCHIVE</span></button>
+          <button class="menu-btn" data-action="settings"><span class="btn-index">04</span><span class="btn-label">SETTINGS</span></button>
+          <button class="menu-btn" data-action="controls"><span class="btn-index">05</span><span class="btn-label">CONTROLS</span></button>
+          <button class="menu-btn" data-action="credits"><span class="btn-index">06</span><span class="btn-label">CREDITS</span></button>
+        </div>
+      </section>
+      <aside class="menu-aside glass">
+        <div class="eyebrow gold">INCOMING TRANSMISSION</div>
+        <div class="aside-freq">FREQ 47.2 kHz · SOURCE UNKNOWN</div>
+        <blockquote id="menu-quote">“If anyone finds this signal, do not open the door beneath the temple. It remembers us.”</blockquote>
+        <div class="aside-meta">
+          <div><span>EXPEDITION</span><b>HELIX-7</b></div>
+          <div><span>LAST CONTACT</span><b>19 DAYS AGO</b></div>
+          <div><span>REGION</span><b>VERDANT EXPANSE</b></div>
+        </div>
+        <div class="aside-progress">
+          <div class="eyebrow">ARCHIVE PROGRESS</div>
+          <div class="bar"><i id="menu-progress-fill"></i></div>
+          <div class="aside-progress-row"><span id="menu-worlds-count">0 / 9 WORLDS</span><span id="menu-save-name">NO ARCHIVE</span></div>
+        </div>
+      </aside>
+    </div>
+    <footer class="menu-footer">
+      <span>ENTER — BEGIN · ESC — BACK</span>
+      <span id="menu-build">WEBGL 2 · BUILD 1.0.0</span>
+    </footer>
+  </main>
+
+  <!-- Pause menu -->
+  <div id="pause" class="overlay hidden">
+    <div class="pause-shell glass">
+      <div class="eyebrow gold">EXPEDITION PAUSED</div>
+      <h2>CHRONO<span>//</span>ABYSS</h2>
+      <p id="pause-location" class="pause-location">Verdant Expanse</p>
+      <div class="pause-buttons">
+        <button class="menu-btn primary" data-action="resume"><span class="btn-label">RESUME</span><span class="btn-arrow">→</span></button>
+        <button class="menu-btn" data-action="save"><span class="btn-label">SAVE ARCHIVE</span></button>
+        <button class="menu-btn" data-action="load"><span class="btn-label">LOAD ARCHIVE</span></button>
+        <button class="menu-btn" data-action="settings"><span class="btn-label">SETTINGS</span></button>
+        <button class="menu-btn" data-action="controls"><span class="btn-label">CONTROLS</span></button>
+        <button class="menu-btn" data-action="map"><span class="btn-label">WORLD MAP</span></button>
+        <button class="menu-btn" data-action="base"><span class="btn-label">EXPEDITION BASE</span></button>
+        <button class="menu-btn" data-action="appearance"><span class="btn-label">CHANGE APPEARANCE</span></button>
+        <button class="menu-btn danger" data-action="menu"><span class="btn-label">RETURN TO MAIN MENU</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dynamic panel (inventory, map, missions, settings, credits, load, controls) -->
+  <div id="panel" class="overlay hidden" role="dialog" aria-modal="true">
+    <div class="panel-shell glass">
+      <header class="panel-header">
+        <div>
+          <div id="panel-kicker" class="eyebrow gold">ARCHIVE</div>
+          <h2 id="panel-title">INVENTORY</h2>
+        </div>
+        <button id="panel-close" class="panel-close" aria-label="Close panel">✕</button>
+      </header>
+      <div id="panel-tabs" class="panel-tabs"></div>
+      <div id="panel-body" class="panel-body"></div>
+      <footer id="panel-footer" class="panel-footer"></footer>
+    </div>
+  </div>
+
+  <!-- Final decision -->
+  <!-- Dialogue overlay -->
+  <div id="dialogue" class="overlay hidden">
+    <div class="dialogue-shell">
+      <div id="dlg-speaker" class="eyebrow gold">MAYA CHEN</div>
+      <p id="dlg-text"></p>
+      <div id="dlg-choices"></div>
+    </div>
+  </div>
+
+  <!-- Field camera mode -->
+  <div id="photo-ui" class="hidden">
+    <div class="photo-frame"></div>
+    <div class="photo-top"><span>FIELD CAMERA</span><span id="photo-status"></span></div>
+    <div class="photo-subject" id="photo-subject">…</div>
+    <div class="photo-bottom"><span>ZOOM <b id="photo-zoom">1.0×</b></span><span>WHEEL zoom · CLICK / ENTER capture · P / ESC exit</span></div>
+    <div id="photo-flash" class="hidden"></div>
+  </div>
+
+  <div id="choice" class="overlay hidden">
+    <div class="choice-shell">
+      <div class="eyebrow gold">THE ORIGIN CHAMBER</div>
+      <h2>THE CORE IS LISTENING</h2>
+      <p class="choice-lead">Three paths exist. Each one costs something. Choose what the lost worlds become.</p>
+      <div class="choice-grid">
+        <button class="choice-card" data-ending="restore">
+          <div class="choice-glyph">⟳</div>
+          <h3>RESTORE</h3>
+          <p>Return the stolen years. Both worlds wake as they were — but the catastrophe returns with them, and you must hold the Core closed.</p>
+          <span>ENDING I · THE RESTORATION</span>
+        </button>
+        <button class="choice-card" data-ending="sacrifice">
+          <div class="choice-glyph">✦</div>
+          <h3>SACRIFICE</h3>
+          <p>Break the Core forever. The old worlds stay lost, but the door is sealed. You remain beneath the sea to make sure no one opens it again.</p>
+          <span>ENDING II · THE SACRIFICE</span>
+        </button>
+        <button class="choice-card secret" data-ending="hidden" id="choice-hidden">
+          <div class="choice-glyph">◈</div>
+          <h3>REMEMBER</h3>
+          <p>Use every fragment and every memory. Do not undo the fall — teach both worlds to remember it. <em>Requires every Chrono Core piece and Dr. Voss’s recording.</em></p>
+          <span>HIDDEN ENDING · THE LIVING ARCHIVE</span>
+        </button>
+        <button class="choice-card secret" data-ending="witness" id="choice-witness">
+          <div class="choice-glyph">✧</div>
+          <h3>SHARE</h3>
+          <p>Give the Core’s knowledge to everyone. <em>Requires trust with Maya Chen and a promise to share the Chrono Core (talk to Maya at the Expedition Base).</em></p>
+          <span>ENDING IV · THE SHARED LIGHT</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ending / final sequence overlay -->
+  <div id="ending" class="ending hidden">
+    <div class="ending-content">
+      <div id="ending-kicker" class="eyebrow gold">ENDING</div>
+      <h2 id="ending-title">THE RESTORATION</h2>
+      <p id="ending-text"></p>
+      <div id="ending-stats" class="ending-stats"></div>
+      <div class="ending-buttons">
+        <button class="menu-btn primary" id="ending-menu"><span class="btn-label">RETURN TO MAIN MENU</span><span class="btn-arrow">→</span></button>
+        <button class="menu-btn" id="ending-continue"><span class="btn-label">CONTINUE EXPLORING</span></button>
+        <button class="menu-btn" id="ending-ngplus"><span class="btn-label">NEW GAME+ (KEEP UNLOCKS)</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Character creator -->
+  <section id="char-screen" class="character-screen hidden" aria-label="Character creator">
+    <header class="cc-head">
+      <div id="cc-kicker" class="eyebrow gold">NEW EXPEDITION · CHARACTER</div>
+      <h2 id="cc-title">CHOOSE YOUR EXPLORER</h2>
+    </header>
+    <div class="cc-grid">
+      <div class="cc-stage glass">
+        <canvas id="char-canvas" aria-label="Character preview"></canvas>
+        <div class="cc-viewbar">
+          <button class="cc-view-btn" data-cc-view="front">FRONT</button>
+          <button class="cc-view-btn" data-cc-view="left">LEFT</button>
+          <button class="cc-view-btn" data-cc-view="right">RIGHT</button>
+          <button class="cc-view-btn" data-cc-view="back">BACK</button>
+          <span class="cc-sep"></span>
+          <button class="cc-view-btn" data-cc-rot="-1" title="Rotate left">⟲</button>
+          <button class="cc-view-btn" data-cc-rot="1" title="Rotate right">⟳</button>
+          <button class="cc-view-btn" data-cc-zoom="1" title="Zoom in">＋</button>
+          <button class="cc-view-btn" data-cc-zoom="-1" title="Zoom out">－</button>
+        </div>
+        <div class="cc-hint">DRAG TO ROTATE · SCROLL TO ZOOM · 360° PREVIEW</div>
+      </div>
+      <div class="cc-panel glass">
+        <div id="cc-gender" class="cc-gender"></div>
+        <div id="cc-tabs" class="cc-tabs"></div>
+        <div id="cc-options" class="cc-options"></div>
+        <div class="cc-actions">
+          <button id="cc-back" class="btn-small" data-cc-back="1">← BACK</button>
+          <button id="cc-confirm" class="cc-confirm" data-cc-confirm="1">BEGIN EXPEDITION →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="fade" class="fade"></div>
+  <div id="fatal" class="fatal hidden"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
